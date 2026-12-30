@@ -35,8 +35,9 @@ button{-webkit-user-select:none;user-select:none}
 input[type=checkbox]{width:22px;height:22px;vertical-align:-5px}.chk label{padding:8px 0}
 input[type=range]{height:40px}
 #out{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{padding-bottom:90px!important}
 #jump{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:var(--acc);color:var(--card);border-color:var(--acc);box-shadow:0 3px 12px #0004}
-@media (min-width:1000px){main{max-width:1400px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}main>section{grid-column:1}main>section#result{grid-column:2;grid-row:2/span 2;position:sticky;top:8px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}#jump{display:none}}
+@media (min-width:1000px){main{max-width:1400px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}main>section{grid-column:1}main>section#result{grid-column:2;grid-row:2/span 4;position:sticky;top:8px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}#jump{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #swatches button[aria-pressed=true]{outline:3px solid var(--ink)}#resetColor[aria-pressed=true]{background:var(--acc);color:var(--card)}
 </style>
@@ -84,7 +85,11 @@ input[type=range]{height:40px}
 <p style="font-size:13px;margin-top:10px"><b>Aromatic compounds</b></p>
 <div class="row" id="aromatics"></div>
 <p style="font-size:13px;margin-top:10px"><b>Polycyclic และ heteroaromatic</b></p>
-<div class="row" id="hetero"></div></div>
+<div class="row" id="hetero"></div>
+<details><summary>กรดอะมิโน 20 ชนิด (L)</summary><div class="row" id="amino"></div></details>
+<details><summary>น้ำตาล</summary><div class="row" id="sugars"></div></details>
+<details><summary>Flavonoids</summary><div class="row" id="flavonoids"></div></details>
+<details><summary>Terpenoids</summary><div class="row" id="terpenoids"></div></details></div>
 <div class="box"><b>สร้างสารประกอบไอออนิก</b> <span style="font-size:13px;color:var(--mut)">(แทนที่โครงสร้างเดิมในกระดาน)</span>
 <div class="row" style="margin-top:6px">
 <label>ไอออนบวก <select id="cation"></select></label>
@@ -132,6 +137,29 @@ input[type=range]{height:40px}
 <p id="atomToolHint" style="font-size:13px;margin:6px 0 0">เลือกเครื่องมือ แล้วคลิกอะตอมในรูปผลลัพธ์เพื่อกำหนดตำแหน่ง</p>
 </div>
 <div class="box">
+<b>ลูกศรโค้ง (กลไกปฏิกิริยา)</b>
+<p style="font-size:13px">กด “วาดลูกศร” แล้วแตะจุดต้นทางและปลายทาง (อะตอมหรือเส้นพันธะ) ในรูปผลลัพธ์</p>
+<div class="row">
+<button type="button" id="curveMode" aria-pressed="false">วาดลูกศร</button>
+<label><input type="checkbox" id="curveHalf"> หัวครึ่ง (อิเล็กตรอนเดี่ยว)</label>
+<button type="button" id="curveFlip">กลับด้านโค้งอันล่าสุด</button>
+<button type="button" id="curveDel">ลบอันล่าสุด</button>
+<button type="button" id="curveClear">ลบลูกศรทั้งหมด</button>
+</div>
+</div>
+<div class="box">
+<b>ชื่อใต้รูป และเส้นกริด</b>
+<div class="row" style="margin-top:7px">
+<label style="flex:1;min-width:200px">ชื่อ/หมายเลขใต้รูป <input type="text" id="caption" style="width:100%" placeholder="เช่น Vanillin หรือ (1)"></label>
+<label><input type="checkbox" id="autoName"> ใส่ชื่ออัตโนมัติเมื่อเลือกสาร</label>
+</div>
+<div class="row chk">
+<label><input type="checkbox" id="grid"> แสดงเส้นกริด</label>
+<label><input type="checkbox" id="gridExport"> ใส่กริดในรูปที่คัดลอก/บันทึก</label>
+<label>ช่องกริด <b id="gridSizeV"></b> px<input type="range" id="gridSize" min="10" max="80" step="5" value="25" style="width:180px;vertical-align:middle"></label>
+</div>
+</div>
+<div class="box">
 <b>สีเฉพาะจุด</b>
 <p style="font-size:13px">เลือกสี แล้วแตะอะตอมหรือเส้นพันธะในรูปผลลัพธ์ สีจะเปลี่ยนเฉพาะจุดที่แตะ (แตะสีเดิมอีกครั้งเพื่อเลิกใช้)</p>
 <div class="row" id="swatches"></div>
@@ -149,6 +177,7 @@ input[type=range]{height:40px}
 <label><input type="checkbox" id="methyl"> แสดง CH₃ ปลายโซ่</label>
 <label><input type="checkbox" id="carbon"> แสดงคาร์บอนทุกอะตอม</label>
 <label><input type="checkbox" id="formula"> แสดงสูตรโมเลกุลใต้รูป</label>
+<label><input type="checkbox" id="stereo"> แสดง R/S, E/Z</label>
 <label><input type="checkbox" id="trans" checked> พื้นหลังโปร่งใส</label>
 </div>
 </section>
@@ -164,13 +193,55 @@ input[type=range]{height:40px}
 <button id="rot">↻ หมุน 30°</button>
 <button id="flip">⇋ กลับซ้ายขวา</button>
 <button id="undo" disabled>↶ ย้อนกลับ</button>
+<button id="redo" disabled>↷ ทำซ้ำ</button>
 <button id="save" hidden>⬇︎ บันทึก PNG</button>
+<button id="saveSvg" hidden>⬇︎ บันทึก SVG</button>
 <span id="status" role="status"></span>
 </div>
 <div id="stage"><canvas id="out"></canvas></div>
 <div id="info"></div>
 <p id="picked" style="font-weight:700;color:var(--acc)" role="status"></p>
 <div id="fallback" hidden><p>คัดลอกอัตโนมัติไม่ได้ ให้แตะค้างที่รูปด้านล่าง แล้วเลือก “คัดลอก” หรือ “บันทึกไปยังรูปภาพ”</p><img id="img" alt="โครงสร้างเคมีสำหรับคัดลอก"></div>
+</section>
+
+<section>
+<h2>4. สมการปฏิกิริยา</h2>
+<style>#schemeStage{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin:8px 0}#scheme{display:block}
+#chips button,#libList button{font-size:13px}summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px}
+.lib{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}.lib img{width:96px;height:64px;object-fit:contain;background:#fff;border-radius:6px}.lib b{flex:1;min-width:100px}</style>
+<p style="font-size:13px">สร้างรูปในข้อ 3 แล้วกด “เพิ่มรูปปัจจุบัน” สลับกับปุ่ม + หรือลูกศร</p>
+<div class="row">
+<button type="button" id="addMol" class="pri">＋ เพิ่มรูปปัจจุบัน</button>
+<button type="button" data-op="plus">+</button>
+<button type="button" data-op="arrow">→</button>
+<button type="button" data-op="eq">⇌</button>
+<button type="button" data-op="break">ขึ้นบรรทัดใหม่</button>
+</div>
+<div class="row" style="margin-top:8px">
+<label style="flex:1;min-width:150px">ข้อความบนลูกศร <input type="text" id="above" style="width:100%" placeholder="เช่น H2SO4"></label>
+<label style="flex:1;min-width:150px">ข้อความใต้ลูกศร <input type="text" id="below" style="width:100%" placeholder="เช่น 80 °C"></label>
+</div>
+<div class="row" id="chips" style="margin-top:8px"></div>
+<div id="schemeStage" hidden><canvas id="scheme"></canvas></div>
+<div class="row">
+<button type="button" id="schemeCopy">📋 คัดลอกสมการ</button>
+<button type="button" id="schemePng" hidden>⬇︎ PNG</button>
+<button type="button" id="schemeSvg" hidden>⬇︎ SVG</button>
+<button type="button" id="schemeClear">ล้างสมการ</button>
+<span id="schemeStatus" role="status"></span>
+</div>
+</section>
+
+<section>
+<h2>5. คลังโครงสร้างของฉัน</h2>
+<div class="row">
+<button type="button" id="libSave" class="pri">บันทึกรูปปัจจุบันลงคลัง</button>
+<button type="button" id="libExport" hidden>สำรองคลังเป็นไฟล์</button>
+<label>นำเข้าไฟล์สำรอง <input type="file" id="libImport" accept=".json,application/json"></label>
+</div>
+<p style="font-size:13px">คลังเก็บอยู่ในเครื่องและเบราว์เซอร์นี้เท่านั้น ควรสำรองเป็นไฟล์ไว้</p>
+<span id="libStatus" role="status"></span>
+<div id="libList"></div>
 </section>
 </main>
 <button id="jump" type="button">ดูรูป ↓</button>
@@ -269,12 +340,13 @@ for(const type of ['pointerdown','pointermove','pointerup','click'])window.addEv
 })();
 let angle=0,flip=1;
 const COL={N:'#1f4fd6',O:'#d62828',S:'#a67c00',P:'#d9661f',F:'#2a8c35',Cl:'#2a8c35',Br:'#8b2f1d',I:'#6a2c91',B:'#b5651d'};
-const controls=['font','bond','lw','color','bold','methyl','carbon','formula','trans','res','polymer','bracketStyle','repeatN'];
+const controls=['font','bond','lw','color','bold','methyl','carbon','formula','trans','res','polymer','bracketStyle','repeatN','stereo','grid','gridExport','gridSize','autoName','curveHalf'];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 function options(){
   return {font:+$('font').value,bond:+$('bond').value,lw:+$('lw').value,color:$('color').checked,bold:$('bold').checked,
-    methyl:$('methyl').checked,carbon:$('carbon').checked,formula:$('formula').checked,trans:$('trans').checked,polymer:$('polymer').checked};
+    methyl:$('methyl').checked,carbon:$('carbon').checked,formula:$('formula').checked,trans:$('trans').checked,polymer:$('polymer').checked,stereo:$('stereo').checked,
+    grid:$('grid').checked,gridExport:$('gridExport').checked,gridSize:+$('gridSize').value,name:$('caption').value.trim()};
 }
 
 const REVERSED={OH:'HO',OMe:'MeO',OAc:'AcO',OR:'RO',NH2:'H2N',NHAc:'AcHN',CH3:'H3C',COOH:'HOOC',CN:'NC',NO2:'O2N'};
@@ -288,6 +360,8 @@ const loneAtoms=new Set();
 const atomColors=new Map(),bondColors=new Map();   // bond key: "low-high" atom index
 const bondKey=(a,c)=>Math.min(a,c)+'-'+Math.max(a,c);
 let paintColor=null;
+// Curved arrows: ends are {atom:i} or {bond:"a-b"}.
+let curves=[],curveMode=false,curveStart=null;
 
 // Known groups are counted atom by atom; R groups make the formula undefined.
 function formulaOf(mol){
@@ -536,6 +610,46 @@ function layout(mol,o){
     }
   }
 
+  if(o.stereo){
+    const c=mol.getCompactCopy();c.ensureHelperArrays(Molecule.cHelperCIP);
+    const label=(s,x,y)=>{const w=width(s,small);texts.push({s,x:x-w/2,y,size:small,color:'#0b7268',w})};
+    // Put the label in the widest gap between the bonds.
+    const away=(p,ids)=>{
+      const angles=ids.map(j=>Math.atan2(P[j].y-p.y,P[j].x-p.x)).sort((x,y)=>x-y);
+      let best=-Math.PI/4,size=0;
+      angles.forEach((a,k)=>{const next=k+1<angles.length?angles[k+1]:angles[0]+2*Math.PI;if(next-a>size){size=next-a;best=a+size/2}});
+      return {x:Math.cos(best),y:Math.sin(best)};
+    };
+    for(let i=0;i<n;i++){
+      const v=c.getAtomCIPParity(i),t=v===Molecule.cAtomCIPParityRorM?'(R)':v===Molecule.cAtomCIPParitySorP?'(S)':'';
+      if(!t)continue;
+      const u=away(P[i],adj[i]),d=F*(boxes[i].length?1.25:.85);label(t,P[i].x+u.x*d,P[i].y+u.y*d);
+    }
+    for(let b=0;b<nb;b++){
+      const v=c.getBondCIPParity(b),t=v===Molecule.cBondCIPParityEorP?'(E)':v===Molecule.cBondCIPParityZorM?'(Z)':'';
+      if(!t)continue;
+      const {a,c:e}=bonds[b],m={x:(P[a].x+P[e].x)/2,y:(P[a].y+P[e].y)/2};
+      const u=away(m,[...adj[a],...adj[e]].filter(j=>j!==a&&j!==e));label(t,m.x+u.x*F*.95,m.y+u.y*F*.95);
+    }
+  }
+  const arrows=[];
+  const point=ref=>{
+    if('atom' in ref)return P[ref.atom]&&{...P[ref.atom],gap:boxes[ref.atom].length?o.font*.65:o.lw+3};
+    const [a,c]=ref.bond.split('-').map(Number);
+    return bonds.some(b=>bondKey(b.a,b.c)===ref.bond)?{x:(P[a].x+P[c].x)/2,y:(P[a].y+P[c].y)/2,gap:o.lw+4}:null;
+  };
+  const centre=P.reduce((t,p)=>({x:t.x+p.x/P.length,y:t.y+p.y/P.length}),{x:0,y:0});
+  for(const c of curves){
+    const a=point(c.a),b=point(c.b);
+    if(!a||!b)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    let nx=-dy/len,ny=dx/len;
+    if((m.x-centre.x)*nx+(m.y-centre.y)*ny<0){nx=-nx;ny=-ny}
+    if(c.flip){nx=-nx;ny=-ny}
+    const bulge=Math.max(o.bond*1.5,len*.75),q={x:m.x+nx*bulge,y:m.y+ny*bulge};
+    const pull=(p,gap)=>{const d=Math.hypot(q.x-p.x,q.y-p.y)||1;return {x:p.x+(q.x-p.x)/d*gap,y:p.y+(q.y-p.y)/d*gap}};
+    arrows.push({p:pull(a,a.gap),q,r:pull(b,b.gap),half:c.half});
+  }
   const lonePairs=[];
   for(const i of loneAtoms)if(i>=0&&i<P.length){
     const p=P[i],neighbors=adj[i].map(j=>P[j]);
@@ -557,6 +671,8 @@ function layout(mol,o){
   lines.forEach(l=>{see(l.p.x,l.p.y);see(l.q.x,l.q.y)});
   lonePairs.forEach(p=>see(p.x+o.lw*2,p.y+o.lw*2));
   if(localBox){see(localBox.x0,localBox.y0);see(localBox.x1,localBox.y1)}
+  for(const k of arrows)for(let t=0;t<=1;t+=.1){const u=1-t,x=u*u*k.p.x+2*u*t*k.q.x+t*t*k.r.x,y=u*u*k.p.y+2*u*t*k.q.y+t*t*k.r.y;see(x-6,y-6);see(x+6,y+6)}
+  const mid=P.reduce((t,p)=>t+p.y/P.length,0),centreX=P.reduce((t,p)=>t+p.x/P.length,0);
 
   const formula=formulaOf(mol);
   let caption=null;
@@ -568,26 +684,53 @@ function layout(mol,o){
     see(cx,cy);see(cx+w,cy+F*.7);
     texts.push(...caption);
   }
+  if(o.name){
+    const w=width(o.name,F),cy=y1+F*1.2,cx=(x0+x1)/2-w/2;
+    texts.push({s:o.name,x:cx,y:cy,size:F,color:'#000',w});see(cx,cy);see(cx+w,cy+F*.6);
+  }
   const pad=Math.max(16,F);
   const extra=o.polymer?F*.62*(($('repeatN').value.trim()||'n').length)+8:0;
   const dots=[...atomColors].filter(([i])=>i<n&&!boxes[i].length).map(([i,color])=>({...P[i],color}));
-  return {texts,lines,polys,dots,boxes,bonds,atoms:centres,lonePairs,localBox,x0:x0-pad,y0:y0-pad,extra,w:x1-x0+pad*2+extra,h:y1-y0+pad*2,fnt,formula};
+  return {texts,lines,polys,dots,arrows,mid,style:$('bracketStyle').value,repeat:$('repeatN').value.trim()||'n',boxes,bonds,atoms:centres,lonePairs,localBox,x0:x0-pad,y0:y0-pad,extra,w:x1-x0+pad*2+extra,h:y1-y0+pad*2,fnt,formula};
 }
 
-function paint(canvas,d,o,scale){
+function gridLines(g,w,h,step){
+  g.strokeStyle='#c9d3dc';g.lineWidth=1;g.setLineDash([]);g.beginPath();
+  for(let x=0;x<=w;x+=step){g.moveTo(x,0);g.lineTo(x,h)}
+  for(let y=0;y<=h;y+=step){g.moveTo(0,y);g.lineTo(w,y)}
+  g.stroke();
+}
+function paint(canvas,d,o,scale,preview){
   // Keep within browser canvas limits for very large molecules.
   scale=Math.min(scale,8000/d.w,8000/d.h);
   canvas.width=Math.ceil(d.w*scale);canvas.height=Math.ceil(d.h*scale);
   const g=canvas.getContext('2d');
   if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height)}
-  g.scale(scale,scale);g.translate(-d.x0,-d.y0);
+  g.scale(scale,scale);
+  if(o.grid&&(preview||o.gridExport))gridLines(g,d.w,d.h,o.gridSize);
+  g.translate(-d.x0,-d.y0);
+  draw(g,d,o);
+}
+function draw(g,d,o){
   g.strokeStyle=g.fillStyle='#000';g.lineWidth=o.lw;g.lineCap='round';
   for(const l of d.lines){g.strokeStyle=l.color||'#000';g.setLineDash(l.dash?[o.lw*2,o.lw*2]:[]);g.beginPath();g.moveTo(l.p.x,l.p.y);g.lineTo(l.q.x,l.q.y);g.stroke()}
   for(const poly of d.polys){g.fillStyle=g.strokeStyle=poly.color||'#000';g.beginPath();poly.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.fill();g.lineWidth=.8;g.lineJoin='round';g.setLineDash([]);g.stroke();g.lineWidth=o.lw}
   // A coloured atom with no label (skeletal carbon) is marked with a dot.
   for(const p of d.dots){g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,Math.max(3.5,o.lw*1.4),0,Math.PI*2);g.fill()}
   g.textBaseline='middle';
-  for(const t of d.texts){g.font=d.fnt(t.size);g.fillStyle=t.color;g.fillText(t.s,t.x,t.y)}
+  for(const t of d.texts){g.font=(o.bold?'700 ':'400 ')+t.size+'px Nunito, Mali, sans-serif';g.fillStyle=t.color;g.fillText(t.s,t.x,t.y,g.isSvg&&t.w?t.w:undefined)}
+  for(const k of d.arrows||[]){
+    g.strokeStyle=g.fillStyle='#000';g.lineWidth=Math.max(1.4,o.lw*.65);g.setLineDash([]);
+    g.beginPath();g.moveTo(k.p.x,k.p.y);g.quadraticCurveTo(k.q.x,k.q.y,k.r.x,k.r.y);g.stroke();
+    const len=Math.hypot(k.r.x-k.q.x,k.r.y-k.q.y)||1,ux=(k.r.x-k.q.x)/len,uy=(k.r.y-k.q.y)/len,a=Math.max(8,o.font*.38),bx=k.r.x-ux*a,by=k.r.y-uy*a;
+    // A half (fishhook) head keeps only the barb on the outer side of the curve.
+    const side=(-uy*(k.q.x-k.r.x)+ux*(k.q.y-k.r.y))-0>=0?1:-1,outer=(-uy*(k.p.x-k.r.x)+ux*(k.p.y-k.r.y))>0?-1:1;
+    g.beginPath();g.moveTo(k.r.x,k.r.y);g.lineTo(bx-uy*a*.5*(k.half?outer:1),by+ux*a*.5*(k.half?outer:1));
+    g.lineTo(bx+ux*a*.25,by+uy*a*.25);
+    if(!k.half)g.lineTo(bx+uy*a*.5,by-ux*a*.5);
+    g.closePath();g.fill();
+  }
+  g.lineWidth=o.lw;
   // Lone pairs are drawn as two electron dots next to the selected atom.
   g.fillStyle='#000';
   for(const p of d.lonePairs||[]){g.beginPath();g.arc(p.x,p.y,Math.max(1.35,o.lw*.9),0,Math.PI*2);g.fill()}
@@ -596,7 +739,7 @@ function paint(canvas,d,o,scale){
     const b=d.localBox,arm=Math.max(7,o.font*.42),gap=5;
     g.strokeStyle='#000';g.lineWidth=Math.max(1.5,o.lw);g.lineCap='square';g.setLineDash([]);
     g.beginPath();
-    if($('bracketStyle').value==='round'){
+    if(d.style==='round'){
       g.moveTo(b.x0+arm,b.y0);g.quadraticCurveTo(b.x0,b.y0,b.x0,b.y0+arm);g.lineTo(b.x0,b.y1-arm);g.quadraticCurveTo(b.x0,b.y1,b.x0+arm,b.y1);
       g.moveTo(b.x1-arm,b.y0);g.quadraticCurveTo(b.x1,b.y0,b.x1,b.y0+arm);g.lineTo(b.x1,b.y1-arm);g.quadraticCurveTo(b.x1,b.y1,b.x1-arm,b.y1);
     }else{
@@ -608,14 +751,14 @@ function paint(canvas,d,o,scale){
     const xL=d.x0+5,xR=d.x0+d.w-5-d.extra,yT=d.y0+5,yB=d.y0+d.h-5;
     const arm=Math.max(7,o.font*.42);
     g.strokeStyle='#000';g.lineWidth=Math.max(1.5,o.lw);g.lineCap='square';g.setLineDash([]);
-    if($('bracketStyle').value==='round'){
+    if(d.style==='round'){
       g.beginPath();g.moveTo(xL+arm,yT);g.quadraticCurveTo(xL,yT,xL,yT+arm);g.lineTo(xL,yB-arm);g.quadraticCurveTo(xL,yB,xL+arm,yB);
       g.moveTo(xR-arm,yT);g.quadraticCurveTo(xR,yT,xR,yT+arm);g.lineTo(xR,yB-arm);g.quadraticCurveTo(xR,yB,xR-arm,yB);g.stroke();
     }else{
       g.beginPath();g.moveTo(xL+arm,yT);g.lineTo(xL,yT);g.lineTo(xL,yB);g.lineTo(xL+arm,yB);
       g.moveTo(xR-arm,yT);g.lineTo(xR,yT);g.lineTo(xR,yB);g.lineTo(xR-arm,yB);g.stroke();
     }
-    const repeat=$('repeatN').value.trim()||'n';g.fillStyle='#000';g.font=`${o.bold?'700':'400'} ${o.font}px Nunito, Mali, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(repeat,xR+2,yB-o.font*.15);
+    const repeat=d.repeat;g.fillStyle='#000';g.font=`${o.bold?'700':'400'} ${o.font}px Nunito, Mali, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(repeat,xR+2,yB-o.font*.15);
   }
 }
 
@@ -645,14 +788,14 @@ function paintTarget(d,x,y){
 function render(){
   const o=options(),mol=editor.getMolecule(),out=$('out');
   out.style.width='';out.style.height='';
-  for(const id of ['font','bond','lw'])$(id+'V').textContent=$(id).value;
+  for(const id of ['font','bond','lw','gridSize'])$(id+'V').textContent=$(id).value;
   $('stage').classList.toggle('t',o.trans);
   $('fallback').hidden=true;$('status').textContent='';
   const empty=!mol.getAllAtoms();
-  out.hidden=empty;$('copy').disabled=empty;
+  out.hidden=empty;for(const id of ['copy','save','saveSvg','addMol','libSave'])$(id).disabled=empty;
   if(empty){$('info').textContent='ยังไม่มีโครงสร้าง';return}
   const d=layout(mol,o),dpr=window.devicePixelRatio||1;
-  paint(out,d,o,dpr);
+  paint(out,d,o,dpr,true);
   out.style.width=d.w+'px';out.style.height=d.h+'px';
   view=d;lastLayout=d;
   $('info').textContent=(d.formula?`สูตรโมเลกุล ${d.formula.formula} · มวลโมเลกุล ${d.formula.relativeWeight.toFixed(2)} · `:'มีหมู่ R จึงไม่คำนวณสูตรโมเลกุล · ')+`ขนาดรูป ${Math.round(d.w)}×${Math.round(d.h)} px`;
@@ -667,6 +810,13 @@ $('out').addEventListener('click',e=>{
     if(paintColor)map.set(key,paintColor);else map.delete(key);
     changed();return;
   }
+  if(curveMode){
+    const hit=paintTarget(lastLayout,x,y);
+    if(!hit)return;
+    if(!curveStart){curveStart=hit;$('picked').textContent='เลือกต้นทางแล้ว — แตะปลายทาง';return}
+    if(JSON.stringify(hit)!==JSON.stringify(curveStart)){curves.push({a:curveStart,b:hit,flip:false,half:$('curveHalf').checked});changed()}
+    curveStart=null;$('picked').textContent='แตะต้นทางของลูกศรอันถัดไป';return;
+  }
   const i=nearestAtom(lastLayout,x,y);
   if(i<0)return;
   if(bracketMode){
@@ -676,7 +826,22 @@ $('out').addEventListener('click',e=>{
     $('atomToolHint').textContent='กำหนดวงเล็บเฉพาะตำแหน่งแล้ว';render();
   }else if(loneMode){if(loneAtoms.has(i))loneAtoms.delete(i);else loneAtoms.add(i);render()}
 });
+function setCurve(on){
+  curveMode=on;curveStart=null;$('curveMode').setAttribute('aria-pressed',String(on));
+  $('out').style.cursor=on?'crosshair':'';$('picked').textContent=on?'แตะต้นทางของลูกศร':'';
+}
+$('curveMode').onclick=()=>{
+  if(!curveMode){
+    if(paintColor!==null)setPaint(null);if(group!==null)pick(group);
+    bracketMode=loneMode=false;bracketStart=null;$('bracketMode').setAttribute('aria-pressed','false');$('loneMode').setAttribute('aria-pressed','false');
+  }
+  setCurve(!curveMode);
+};
+$('curveFlip').onclick=()=>{const c=curves.at(-1);if(c){c.flip=!c.flip;changed()}};
+$('curveDel').onclick=()=>{curves.pop();changed()};
+$('curveClear').onclick=()=>{curves=[];changed()};
 function setPaint(value){
+  if(value!==null&&curveMode)setCurve(false);
   paintColor=value;
   if(value!==null){
     if(group!==null)pick(group);
@@ -715,6 +880,7 @@ $('anyColor').oninput=e=>setPaint(e.target.value);
 $('resetColor').onclick=()=>setPaint(paintColor===''?null:'');
 $('clearColor').onclick=()=>{atomColors.clear();bondColors.clear();changed()};
 $('bracketMode').onclick=()=>{
+  if(curveMode)setCurve(false);
   if(paintColor!==null)setPaint(null);
   if(group!==null)pick(group);
   bracketMode=!bracketMode;loneMode=false;bracketStart=null;
@@ -722,6 +888,7 @@ $('bracketMode').onclick=()=>{
   $('atomToolHint').textContent=bracketMode?'คลิกอะตอมเริ่มต้น แล้วคลิกอะตอมปลายทางเพื่อครอบช่วงนั้น':'เลือกเครื่องมือ แล้วคลิกอะตอมในรูปผลลัพธ์เพื่อกำหนดตำแหน่ง';
 };
 $('loneMode').onclick=()=>{
+  if(curveMode)setCurve(false);
   if(paintColor!==null)setPaint(null);
   if(group!==null)pick(group);
   loneMode=!loneMode;bracketMode=false;bracketStart=null;
@@ -735,11 +902,12 @@ let timer;
 function changed(){
   clearTimeout(timer);
   timer=setTimeout(()=>{const m=editor.getMolecule();keepColors(m);render();remember(m);
-    store.set('chem-colors2',JSON.stringify([[...atomColors],[...bondColors]]));
+    store.set('chem-colors2',JSON.stringify([[...atomColors],[...bondColors],curves]));
+    store.set('chem-name',$('caption').value);
     store.set('chem-mol',m.getAllAtoms()?m.toMolfile():'');
     store.set('chem-labels',JSON.stringify([...Array(m.getAllAtoms()).keys()].map(i=>[i,m.getAtomCustomLabel(i)]).filter(x=>x[1])))},60);
 }
-const past=[];let present=null;
+const past=[],future=[];let present=null,settling=false;
 // Erasing renumbers atoms: find the coloured ones again by position.
 let spots=[];
 const fill=(map,list)=>{map.clear();for(const [k,v] of list)map.set(k,v)};
@@ -750,31 +918,40 @@ function keepColors(m){
     const atoms=[...atomColors].map(([i,c])=>[to(i),c]).filter(x=>x[0]>=0);
     const bonds=[...bondColors].map(([k,c])=>[k.split('-').map(to),c]).filter(x=>x[0].every(j=>j>=0)).map(([[a,b],c])=>[bondKey(a,b),c]);
     fill(atomColors,atoms);fill(bondColors,bonds);
+    const end=e=>{
+      if('atom' in e){const j=to(e.atom);return j<0?null:{atom:j}}
+      const [a,b]=e.bond.split('-').map(to);return a<0||b<0?null:{bond:bondKey(a,b)};
+    };
+    curves=curves.map(c=>({...c,a:end(c.a),b:end(c.b)})).filter(c=>c.a&&c.b);
   }
   spots=now;
 }
-const snapshot=m=>JSON.stringify([m.getAllAtoms()?m.toMolfile():'',[...Array(m.getAllAtoms()).keys()].map(i=>[i,m.getAtomCustomLabel(i)]).filter(x=>x[1]),[...atomColors],[...bondColors]]);
+const snapshot=m=>JSON.stringify([m.getAllAtoms()?m.toMolfile():'',[...Array(m.getAllAtoms()).keys()].map(i=>[i,m.getAtomCustomLabel(i)]).filter(x=>x[1]),[...atomColors],[...bondColors],curves]);
+const history=()=>{$('undo').disabled=!past.length;$('redo').disabled=!future.length};
 function remember(m){
   const now=snapshot(m);
+  if(settling){settling=false;present=now;history();return}
   if(now===present)return;
-  if(present!==null){past.push(present);if(past.length>50)past.shift()}
-  present=now;$('undo').disabled=!past.length;
+  if(present!==null){past.push(present);if(past.length>50)past.shift();future.length=0}
+  present=now;history();
 }
 function restore(state){
-  const [file,labels,atoms=[],bonds=[]]=JSON.parse(state);
-  fill(atomColors,atoms);fill(bondColors,bonds);
+  const [file,labels,atoms=[],bonds=[],arrows=[]]=JSON.parse(state);
+  fill(atomColors,atoms);fill(bondColors,bonds);curves=structuredClone(arrows);spots=[];
   if(!file)return editor.clearAll();
   const m=Molecule.fromMolfile(file);
   for(const [i,l] of labels)m.setAtomCustomLabel(i,l);
   editor.setMolecule(m);
 }
-$('undo').onclick=()=>{
-  if(!past.length)return;
-  present=past.pop();$('undo').disabled=!past.length;
-  bracketStart=null;localBracket=null;loneAtoms.clear();
-  restore(present);present=snapshot(editor.getMolecule());changed();
-};
-function setMol(m){$('ionicName').textContent='';angle=0;flip=1;bracketStart=null;localBracket=null;loneAtoms.clear();atomColors.clear();bondColors.clear();spots=[];editor.setMolecule(m);changed()}
+function travel(from,to){
+  if(!from.length)return;
+  to.push(present);present=from.pop();history();
+  bracketStart=null;localBracket=null;loneAtoms.clear();curveStart=null;
+  restore(present);settling=true;changed();
+}
+$('undo').onclick=()=>travel(past,future);
+$('redo').onclick=()=>travel(future,past);
+function setMol(m){curves=[];curveStart=null;$('caption').value='';$('ionicName').textContent='';angle=0;flip=1;bracketStart=null;localBracket=null;loneAtoms.clear();atomColors.clear();bondColors.clear();spots=[];editor.setMolecule(m);changed()}
 function loadSmiles(){
   const s=$('smiles').value.trim();
   $('err').textContent='';
@@ -818,7 +995,7 @@ for(const b of document.querySelectorAll('.rquick'))b.onclick=()=>{
   $('rname').value=b.dataset.r;
   $('insertR').click();
 };
-$('clear').onclick=()=>{atomColors.clear();bondColors.clear();$('ionicName').textContent='';spots=[];$('smiles').value='';$('err').textContent='';angle=0;flip=1;editor.clearAll();changed()};
+$('clear').onclick=()=>{curves=[];curveStart=null;$('caption').value='';atomColors.clear();bondColors.clear();$('ionicName').textContent='';spots=[];$('smiles').value='';$('err').textContent='';angle=0;flip=1;editor.clearAll();changed()};
 $('rot').onclick=()=>{angle+=Math.PI/6;render()};
 
 // Mirroring would invert drawn stereocentres, so wedges and hashes are swapped too.
@@ -838,28 +1015,219 @@ function picture(){
   paint(canvas,layout(editor.getMolecule(),o),o,+$('res').value);
   return canvas;
 }
-window.claude?.use?.('downloads').then(downloads=>{
-  if(!downloads)return;
-  $('save').hidden=false;
-  $('save').onclick=()=>{
-    if(!editor.getMolecule().getAllAtoms())return;
-    picture().toBlob(async blob=>{
-      try{await downloads.save({filename:'chemical-structure.png',data:blob});$('status').textContent='✓ บันทึกแล้ว'}
-      catch{$('status').textContent='ยังไม่ได้บันทึก'}
-    },'image/png');
-  };
-});
-if(!window.claude){
-  $('save').hidden=false;
-  $('save').onclick=()=>{
-    if(!editor.getMolecule().getAllAtoms())return;
-    const canvas=picture(),url=canvas.toDataURL('image/png');
-    const bytes=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
-    const file=new File([bytes],'chemical-structure.png',{type:'image/png'});
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
-    const a=document.createElement('a');a.href=url;a.download=file.name;a.click();
-  };
+// Saving: the downloads capability inside Claude; share sheet or a plain download in the offline copy.
+let downloads=null;
+const SAVERS=['save','saveSvg','schemePng','schemeSvg','libExport'];
+const showSavers=()=>{for(const id of SAVERS)$(id).hidden=false};
+if(!window.claude)showSavers();
+else window.claude.use?.('downloads').then(d=>{if(d){downloads=d;showSavers()}});
+async function saveFile(name,blob,status){
+  try{
+    if(downloads)await downloads.save({filename:name,data:blob});
+    else{
+      const file=new File([blob],name,{type:blob.type});
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+    }
+    $(status).textContent='✓ บันทึกแล้ว';
+  }catch{$(status).textContent='ยังไม่ได้บันทึก'}
 }
+// Same file made synchronously, so the share sheet still counts the tap.
+function pngBlob(canvas){
+  const bytes=Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0));
+  return new Blob([bytes],{type:'image/png'});
+}
+// Just enough of a canvas context for draw() to produce vector output.
+class Svg{
+  isSvg=true;out=[];path='';dash=[];open=0;
+  esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+  n(v){return +v.toFixed(2)}
+  setLineDash(d){this.dash=d}
+  translate(x,y){this.out.push(`<g transform="translate(${this.n(x)} ${this.n(y)})">`);this.open++}
+  beginPath(){this.path=''}
+  moveTo(x,y){this.path+=`M${this.n(x)} ${this.n(y)}`}
+  lineTo(x,y){this.path+=`L${this.n(x)} ${this.n(y)}`}
+  quadraticCurveTo(a,b,x,y){this.path+=`Q${this.n(a)} ${this.n(b)} ${this.n(x)} ${this.n(y)}`}
+  closePath(){this.path+='Z'}
+  arc(x,y,r){this.path+=`M${this.n(x-r)} ${this.n(y)}a${this.n(r)} ${this.n(r)} 0 1 0 ${this.n(r*2)} 0a${this.n(r)} ${this.n(r)} 0 1 0 ${this.n(-r*2)} 0Z`}
+  fill(){this.out.push(`<path d="${this.path}" fill="${this.esc(this.fillStyle)}"/>`)}
+  stroke(){this.out.push(`<path d="${this.path}" fill="none" stroke="${this.esc(this.strokeStyle)}" stroke-width="${this.lineWidth}" stroke-linecap="${this.lineCap||'round'}" stroke-linejoin="${this.lineJoin||'miter'}"${this.dash.length?` stroke-dasharray="${this.dash.join(' ')}"`:''}/>`)}
+  fillRect(x,y,w,h){this.out.push(`<rect x="${x}" y="${y}" width="${this.n(w)}" height="${this.n(h)}" fill="${this.esc(this.fillStyle)}"/>`)}
+  fillText(t,x,y,w){
+    const [,weight,size]=this.font.match(/^(\d+) ([\d.]+)px/);
+    this.out.push(`<text x="${this.n(x)}" y="${this.n(y)}" dy="0.35em" font-family="Nunito, Mali, Arial, sans-serif" font-weight="${weight}" font-size="${size}" fill="${this.esc(this.fillStyle)}"${w?` textLength="${this.n(w)}" lengthAdjust="spacingAndGlyphs"`:''} xml:space="preserve">${this.esc(t)}</text>`);
+  }
+  blob(w,h){return new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w)}" height="${Math.ceil(h)}" viewBox="0 0 ${Math.ceil(w)} ${Math.ceil(h)}">`+this.out.join('')+'</g>'.repeat(this.open)+'</svg>'],{type:'image/svg+xml'})}
+}
+$('save').onclick=()=>{if(editor.getMolecule().getAllAtoms())saveFile('chemical-structure.png',pngBlob(picture()),'status')};
+$('saveSvg').onclick=()=>{
+  if(!editor.getMolecule().getAllAtoms())return;
+  const o=options(),d=layout(editor.getMolecule(),o),g=new Svg();
+  if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,d.w,d.h)}
+  if(o.grid&&o.gridExport)gridLines(g,d.w,d.h,o.gridSize);
+  g.translate(-d.x0,-d.y0);draw(g,d,o);saveFile('chemical-structure.svg',g.blob(d.w,d.h),'status');
+};
+
+// ---- reaction scheme ----
+let scheme=[];
+try{scheme=JSON.parse(store.get('chem-scheme')||'[]')}catch{}
+// H2SO4 -> subscript digits; "80 °C" stays as typed.
+const chem=t=>t.replace(/([A-Za-z)\]])(\d+)/g,(_,a,d)=>a+[...d].map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join(''));
+function schemeLayout(){
+  const o=options(),F=o.font,small=F*.75,gap=Math.max(14,F*.6);
+  const m=document.createElement('canvas').getContext('2d');
+  const width=(t,size)=>{m.font=(o.bold?'700 ':'400 ')+size+'px Nunito, Mali, sans-serif';return m.measureText(t).width};
+  const rows=[[]];
+  for(const it of scheme){
+    if(it.type==='break'){if(rows.at(-1).length)rows.push([]);continue}
+    if(it.type==='mol')rows.at(-1).push({it,w:it.d.w,up:it.d.mid-it.d.y0,down:it.d.y0+it.d.h-it.d.mid});
+    else if(it.type==='plus')rows.at(-1).push({it,w:F*1.2,up:F,down:F});
+    else rows.at(-1).push({it,w:Math.max(o.bond*2.4,width(it.above,small)+36,width(it.below,small)+36),up:F*1.8,down:F*1.8});
+  }
+  let y=gap,total=0;
+  const placed=[];
+  for(const row of rows){
+    if(!row.length)continue;
+    const up=Math.max(...row.map(c=>c.up)),down=Math.max(...row.map(c=>c.down));
+    let x=gap;
+    for(const c of row){placed.push({...c,x,y:y+up,width});x+=c.w+gap}
+    total=Math.max(total,x);y+=up+down+gap;
+  }
+  return {o,placed,w:total,h:y,small,width};
+}
+function drawScheme(g,L){
+  const {o,small}=L;
+  for(const c of L.placed){
+    const {it,x,y,w}=c;
+    if(it.type==='mol'){
+      const d=it.d,dx=x-d.x0,dy=y-d.mid;
+      // shift every drawing call by moving the coordinates back afterwards
+      g.translate(dx,dy);draw(g,d,it.o);
+      if(g.isSvg){g.out.push('</g>');g.open--}else g.translate(-dx,-dy);
+      continue;
+    }
+    g.strokeStyle=g.fillStyle='#000';g.lineWidth=Math.max(1.5,o.lw*.8);g.lineCap='round';g.lineJoin='round';g.setLineDash([]);g.textBaseline='middle';
+    const text=(t,ty,size)=>{if(!t)return;const tw=L.width(t,size);g.fillStyle='#000';g.font=(o.bold?'700 ':'400 ')+size+'px Nunito, Mali, sans-serif';g.fillText(t,x+w/2-tw/2,ty,g.isSvg?tw:undefined)};
+    if(it.type==='plus'){text('+',y,o.font*1.2);continue}
+    const a=Math.max(8,o.font*.42),line=(p,q,r,s)=>{g.beginPath();g.moveTo(p,q);g.lineTo(r,s);g.stroke()};
+    if(it.type==='arrow'){
+      line(x,y,x+w-a*.6,y);g.beginPath();g.moveTo(x+w,y);g.lineTo(x+w-a,y-a*.5);g.lineTo(x+w-a,y+a*.5);g.closePath();g.fill();
+    }else{
+      const h=a*.3;line(x,y-h,x+w,y-h);line(x+w,y-h,x+w-a,y-h-a*.5);line(x,y+h,x+w,y+h);line(x,y+h,x+a,y+h+a*.5);
+    }
+    text(it.above,y-o.font*.95,small);text(it.below,y+o.font*.95,small);
+  }
+}
+function schemeCanvas(scale,preview,canvas=document.createElement('canvas')){
+  const L=schemeLayout(),o=L.o;
+  scale=Math.min(scale,8000/L.w,8000/L.h);
+  canvas.width=Math.ceil(L.w*scale);canvas.height=Math.ceil(L.h*scale);
+  const g=canvas.getContext('2d');
+  if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height)}
+  g.scale(scale,scale);
+  if(o.grid&&(preview||o.gridExport))gridLines(g,L.w,L.h,o.gridSize);
+  drawScheme(g,L);
+  return {canvas,L};
+}
+const OPS={plus:'+',arrow:'→',eq:'⇌',break:'↵'};
+function showScheme(){
+  $('chips').textContent='';
+  scheme.forEach((it,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.textContent=(it.type==='mol'?it.label:OPS[it.type]+(it.above?' '+it.above:''))+'  ✕';b.title='ลบรายการนี้';
+    b.onclick=()=>{scheme.splice(i,1);keepScheme()};$('chips').append(b);
+  });
+  const any=scheme.some(it=>it.type!=='break');
+  $('schemeStage').hidden=!any;
+  for(const id of ['schemeCopy','schemePng','schemeSvg','schemeClear'])$(id).disabled=!any;
+  if(!any)return;
+  const {L}=schemeCanvas(window.devicePixelRatio||1,true,$('scheme'));
+  $('scheme').style.width=L.w+'px';$('scheme').style.height=L.h+'px';
+}
+function keepScheme(){store.set('chem-scheme',JSON.stringify(scheme));$('schemeStatus').textContent='';showScheme()}
+$('addMol').onclick=()=>{
+  const mol=editor.getMolecule();if(!mol.getAllAtoms())return;
+  const o={...options(),grid:false,trans:true},d=layout(mol,o);delete d.fnt;delete d.boxes;
+  scheme.push({type:'mol',label:o.name||'รูป '+(scheme.filter(i=>i.type==='mol').length+1),d,o});keepScheme();
+};
+for(const b of document.querySelectorAll('[data-op]'))b.onclick=()=>{
+  const type=b.dataset.op,arrow=type==='arrow'||type==='eq';
+  scheme.push({type,above:arrow?chem($('above').value.trim()):'',below:arrow?chem($('below').value.trim()):''});
+  if(arrow){$('above').value='';$('below').value=''}
+  keepScheme();
+};
+$('schemeClear').onclick=()=>{scheme=[];keepScheme()};
+$('schemePng').onclick=()=>saveFile('reaction-scheme.png',pngBlob(schemeCanvas(+$('res').value).canvas),'schemeStatus');
+$('schemeSvg').onclick=()=>{
+  const L=schemeLayout(),g=new Svg();
+  if(!L.o.trans){g.fillStyle='#fff';g.fillRect(0,0,L.w,L.h)}
+  if(L.o.grid&&L.o.gridExport)gridLines(g,L.w,L.h,L.o.gridSize);
+  drawScheme(g,L);saveFile('reaction-scheme.svg',g.blob(L.w,L.h),'schemeStatus');
+};
+$('schemeCopy').onclick=async()=>{
+  const {canvas}=schemeCanvas(+$('res').value);
+  try{
+    const blob=new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(),'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    $('schemeStatus').textContent='✓ คัดลอกแล้ว';
+  }catch{
+    $('img').src=canvas.toDataURL('image/png');$('fallback').hidden=false;$('schemeStatus').textContent='ให้คัดลอกจากรูปใต้ข้อ 3';
+    $('fallback').scrollIntoView({block:'nearest'});
+  }
+};
+
+// ---- library ----
+let library=[];
+const validEntry=e=>e&&typeof e.name==='string'&&typeof e.state==='string'&&String(e.thumb).startsWith('data:image/png;base64,');
+try{library=JSON.parse(store.get('chem-library')||'[]').filter(validEntry)}catch{}
+function keepLibrary(){
+  try{localStorage.setItem('chem-library',JSON.stringify(library));$('libStatus').textContent=''}
+  catch{$('libStatus').textContent='พื้นที่ในเบราว์เซอร์เต็มหรือปิดอยู่ รายการจะหายเมื่อปิดหน้า กรุณาสำรองเป็นไฟล์'}
+  showLibrary();
+}
+function showLibrary(){
+  $('libList').textContent='';
+  for(const e of library){
+    const row=document.createElement('div');row.className='lib';
+    const img=document.createElement('img');img.src=e.thumb;img.alt='';
+    const name=document.createElement('b');name.textContent=e.name;
+    const open=document.createElement('button');open.type='button';open.textContent='เปิด';
+    open.onclick=()=>openEntry(e);
+    const del=document.createElement('button');del.type='button';del.textContent='ลบ';
+    // tap twice to delete: dialogs are not available here
+    del.onclick=()=>{if(del.textContent==='ลบ'){del.textContent='แตะอีกครั้งเพื่อลบ';setTimeout(()=>del.textContent='ลบ',3000);return}library=library.filter(x=>x!==e);keepLibrary()};
+    row.append(img,name,open,del);$('libList').append(row);
+  }
+}
+function openEntry(e){
+  try{
+    const [file,labels,atoms=[],bonds=[],arrows=[]]=JSON.parse(e.state);
+    const m=Molecule.fromMolfile(file);
+    for(const [i,l] of labels)m.setAtomCustomLabel(i,l);
+    setMol(m);
+    fill(atomColors,atoms);fill(bondColors,bonds);curves=arrows;
+    for(const i of e.lone||[])loneAtoms.add(i);
+    localBracket=e.bracket||null;$('caption').value=e.caption||'';$('smiles').value='';changed();
+    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch{$('libStatus').textContent='เปิดรายการนี้ไม่ได้'}
+}
+$('libSave').onclick=()=>{
+  const mol=editor.getMolecule();if(!mol.getAllAtoms())return;
+  const o=options(),d=layout(mol,o),c=document.createElement('canvas');
+  paint(c,d,{...o,grid:false,trans:false},Math.min(1,240/d.w,160/d.h));
+  library.unshift({name:o.name||'โครงสร้าง '+(library.length+1),caption:$('caption').value,state:snapshot(mol),lone:[...loneAtoms],bracket:localBracket,thumb:c.toDataURL('image/png')});
+  keepLibrary();
+};
+$('libExport').onclick=()=>saveFile('chem-library.json',new Blob([JSON.stringify(library)],{type:'application/json'}),'libStatus');
+$('libImport').onchange=async e=>{
+  try{
+    const add=JSON.parse(await e.target.files[0].text()).filter(validEntry);
+    const have=new Set(library.map(x=>x.name+x.state));
+    library.push(...add.filter(x=>!have.has(x.name+x.state)));keepLibrary();
+  }catch{$('libStatus').textContent='อ่านไฟล์นี้ไม่ได้'}
+  e.target.value='';
+};
+showLibrary();
 $('jump').onclick=()=>$($('jump').dataset.up?'smiles':'result').scrollIntoView({behavior:'smooth',block:'start'});
 new IntersectionObserver(([e])=>{$('jump').dataset.up=e.isIntersecting?'1':'';$('jump').textContent=e.isIntersecting?'เครื่องมือ ↑':'ดูรูป ↓'},{threshold:.3}).observe($('result'));
 $('copy').onclick=async()=>{
@@ -961,6 +1329,31 @@ for(const [id,list] of [
   b.onclick=()=>{$('smiles').value=smiles;loadSmiles()};$(id).append(b);
 }
 
+for(const [id,list] of [
+  ['amino',[['Glycine','NCC(=O)O'],['Alanine','C[C@H](N)C(=O)O'],['Valine','CC(C)[C@H](N)C(=O)O'],['Leucine','CC(C)C[C@H](N)C(=O)O'],['Isoleucine','CC[C@H](C)[C@H](N)C(=O)O'],
+    ['Methionine','CSCC[C@H](N)C(=O)O'],['Proline','OC(=O)[C@@H]1CCCN1'],['Phenylalanine','N[C@@H](Cc1ccccc1)C(=O)O'],['Tryptophan','N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O'],
+    ['Serine','N[C@@H](CO)C(=O)O'],['Threonine','C[C@@H](O)[C@H](N)C(=O)O'],['Cysteine','N[C@@H](CS)C(=O)O'],['Tyrosine','N[C@@H](Cc1ccc(O)cc1)C(=O)O'],
+    ['Asparagine','N[C@@H](CC(N)=O)C(=O)O'],['Glutamine','N[C@@H](CCC(N)=O)C(=O)O'],['Aspartic acid','N[C@@H](CC(=O)O)C(=O)O'],['Glutamic acid','N[C@@H](CCC(=O)O)C(=O)O'],
+    ['Lysine','NCCCC[C@H](N)C(=O)O'],['Arginine','NC(=N)NCCC[C@H](N)C(=O)O'],['Histidine','N[C@@H](Cc1c[nH]cn1)C(=O)O']]],
+  ['sugars',[['β-D-Fructofuranose','OC[C@@]1(O)O[C@H](CO)[C@@H](O)[C@@H]1O'],['β-D-Galactopyranose','OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@H]1O'],
+    ['β-D-Ribofuranose','OC[C@H]1O[C@@H](O)[C@H](O)[C@@H]1O'],['2-Deoxy-β-D-ribose','OC[C@H]1O[C@@H](O)C[C@@H]1O'],
+    ['Sucrose','OC[C@H]1O[C@H](O[C@]2(CO)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O'],
+    ['β-Lactose','OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@H]1O'],
+    ['β-Maltose','OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O']]],
+  ['flavonoids',[['Flavone','O=c1cc(-c2ccccc2)oc2ccccc12'],['Apigenin','O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12'],['Luteolin','O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12'],
+    ['Kaempferol','O=c1c(O)c(-c2ccc(O)cc2)oc2cc(O)cc(O)c12'],['Quercetin','O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12'],['Genistein','O=c1c(-c2ccc(O)cc2)coc2cc(O)cc(O)c12'],
+    ['(+)-Catechin','O[C@H]1Cc2c(O)cc(O)cc2O[C@@H]1c1ccc(O)c(O)c1']]],
+  ['terpenoids',[['(−)-Menthol','CC(C)[C@@H]1CC[C@@H](C)C[C@H]1O'],['Geraniol','CC(C)=CCC/C(C)=C/CO'],['Thymol','Cc1ccc(C(C)C)c(O)c1'],['(R)-Carvone','CC1=CC[C@H](CC1=O)C(=C)C'],
+    ['β-Caryophyllene','C/C1=C\\CCC(=C)[C@H]2CC(C)(C)[C@@H]2CC1']]]
+])for(const [name,smiles] of list){
+  const b=document.createElement('button');b.type='button';b.textContent=name;
+  b.onclick=()=>{$('smiles').value=smiles;loadSmiles()};$(id).append(b);
+}
+// Runs after the button's own handler has built the structure.
+for(const id of ['builders','bases','aromatics','hetero','amino','sugars','flavonoids','terpenoids'])$(id).addEventListener('click',e=>{
+  if(e.target.tagName==='BUTTON'&&$('autoName').checked){$('caption').value=e.target.textContent;changed()}
+});
+
 // Ions: [formula, charge, SMILES]
 const CATIONS=[['Li',1,'[Li+]'],['Na',1,'[Na+]'],['K',1,'[K+]'],['Ag',1,'[Ag+]'],['NH4',1,'[NH4+]'],['Cu',1,'[Cu+]'],
   ['Mg',2,'[Mg+2]'],['Ca',2,'[Ca+2]'],['Ba',2,'[Ba+2]'],['Zn',2,'[Zn+2]'],['Cu',2,'[Cu+2]'],['Fe',2,'[Fe+2]'],['Pb',2,'[Pb+2]'],
@@ -1014,6 +1407,7 @@ for(const [symbol,atomicNo] of TRANSITION_METALS){
 
 let group=null;
 function pick(value){
+  if(curveMode)setCurve(false);
   if(paintColor!==null)setPaint(null);
   group=group===value?null:value;
   if(group!==null&&(bracketMode||loneMode)){
@@ -1073,10 +1467,14 @@ $('out').addEventListener('click',e=>{
   if(best>=0)applyGroup(best);
 });
 
+$('caption').addEventListener('input',changed);
+for(const id of controls)$(id).addEventListener('input',showScheme);
+showScheme();
 editor.setOnChangeListener(e=>{if(e.type==='molecule')changed()});
-const savedColors=store.get('chem-colors2');
+const savedColors=store.get('chem-colors2'),savedName=store.get('chem-name');
 setMol(first);
-try{if(saved&&savedColors){const [atoms,bonds]=JSON.parse(savedColors);fill(atomColors,atoms);fill(bondColors,bonds)}}catch{}
+try{if(saved&&savedColors){const [atoms,bonds,arrows=[]]=JSON.parse(savedColors);fill(atomColors,atoms);fill(bondColors,bonds);curves=arrows}
+  if(saved)$('caption').value=savedName||''}catch{}
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')</script>
 </body>
