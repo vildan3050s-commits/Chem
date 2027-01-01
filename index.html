@@ -37,7 +37,7 @@ input[type=range]{height:40px}
 #out{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main{padding-bottom:90px!important}
 #jump{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:var(--acc);color:var(--card);border-color:var(--acc);box-shadow:0 3px 12px #0004}
-@media (min-width:1000px){main{max-width:1400px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}main>section{grid-column:1}main>section#result{grid-column:2;grid-row:2/span 4;position:sticky;top:8px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}#jump{display:none}}
+@media (min-width:1000px){main{max-width:1400px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}main>section{grid-column:1}main>section#result{grid-column:2;grid-row:2/span 5;position:sticky;top:8px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}#jump{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #swatches button[aria-pressed=true]{outline:3px solid var(--ink)}#resetColor[aria-pressed=true]{background:var(--acc);color:var(--card)}
 </style>
@@ -52,7 +52,9 @@ main{padding-bottom:90px!important}
 <section>
 <h2>1. ใส่โครงสร้าง</h2>
 <style>#smiles{flex:1;min-width:200px;font-family:ui-monospace,monospace}#ex{margin-top:8px}#ex button{font-size:13px;padding:4px 10px}#err{color:#c0392b;min-height:1.2em}
-#editor{height:720px;max-height:85vh;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px;color:#000}</style>
+#editor{height:720px;max-height:85vh;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:#000}
+#board{position:relative;margin-top:6px}
+#gridLayer{position:absolute;top:1px;right:1px;bottom:1px;left:1px;pointer-events:none;background-image:linear-gradient(to right,#3b6a9a38 1px,transparent 1px),linear-gradient(to bottom,#3b6a9a38 1px,transparent 1px)}</style>
 <div class="row">
 <input type="text" id="smiles" aria-label="SMILES" placeholder="พิมพ์หรือวาง SMILES เช่น CC(=O)Oc1ccccc1C(=O)O" autocomplete="off" spellcheck="false">
 <button id="load" class="pri">สร้างโครงสร้าง</button>
@@ -78,8 +80,9 @@ main{padding-bottom:90px!important}
 #bracketMode[aria-pressed=true],#loneMode[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #metals button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
-<div class="box"><b>สร้างโครงสร้างอัตโนมัติในกระดาน</b> <span style="font-size:13px;color:var(--mut)">(แทนที่โครงสร้างเดิมในกระดาน)</span>
+<div class="box"><b>สร้างโครงสร้างอัตโนมัติในกระดาน</b> <span style="font-size:13px;color:var(--mut)"></span>
 <div class="row" id="builders" style="margin-top:6px"></div>
+<p><button type="button" id="goNewman">ไปวาด Newman projection ↓</button></p>
 <p style="font-size:13px;margin-top:10px"><b>Nitrogenous bases</b></p>
 <div class="row" id="bases"></div>
 <p style="font-size:13px;margin-top:10px"><b>Aromatic compounds</b></p>
@@ -90,7 +93,7 @@ main{padding-bottom:90px!important}
 <details><summary>น้ำตาล</summary><div class="row" id="sugars"></div></details>
 <details><summary>Flavonoids</summary><div class="row" id="flavonoids"></div></details>
 <details><summary>Terpenoids</summary><div class="row" id="terpenoids"></div></details></div>
-<div class="box"><b>สร้างสารประกอบไอออนิก</b> <span style="font-size:13px;color:var(--mut)">(แทนที่โครงสร้างเดิมในกระดาน)</span>
+<div class="box"><b>สร้างสารประกอบไอออนิก</b> <span style="font-size:13px;color:var(--mut)"></span>
 <div class="row" style="margin-top:6px">
 <label>ไอออนบวก <select id="cation"></select></label>
 <label>ไอออนลบ <select id="anion"></select></label>
@@ -104,7 +107,12 @@ main{padding-bottom:90px!important}
 <p style="font-size:13px">เลือกหมู่ แล้วคลิกอะตอมใน<b>รูปผลลัพธ์ (ข้อ 3)</b> — คลิกปลายพันธะ = เปลี่ยนปลายนั้นเป็นหมู่ที่เลือก, คลิกอะตอมในวงหรือกลางโซ่ = ต่อหมู่ออกมาใหม่</p>
 <div class="row" id="subgroups"></div></div>
 <p>รองรับโลหะทรานซิชัน และวงเล็บหน่วยซ้ำสำหรับโครงสร้างพอลิเมอร์ในส่วนปรับรูปแบบด้วย หรือวาด/แก้ไขเองในกระดานด้านล่าง: เลือกเครื่องมือทางซ้าย (พันธะ วงแหวน โซ่ อะตอม ประจุ พันธะลิ่ม) แล้วคลิกบนกระดาน</p>
-<div id="editor"><p style="padding:16px">กำลังโหลดเครื่องมือวาด…</p></div>
+<div class="row chk">
+<label><input type="checkbox" id="grid"> แสดงเส้นกริดบนกระดานวาด</label>
+<label>ช่องกริด <b id="gridSizeV"></b> px<input type="range" id="gridSize" min="10" max="80" step="5" value="25" style="width:180px;vertical-align:middle"></label>
+<label><input type="checkbox" id="append" checked> สร้างอัตโนมัติโดยไม่แทนที่รูปเดิม</label>
+</div>
+<div id="board"><div id="editor"><p style="padding:16px">กำลังโหลดเครื่องมือวาด…</p></div><div id="gridLayer" hidden></div></div>
 </section>
 
 
@@ -148,15 +156,10 @@ main{padding-bottom:90px!important}
 </div>
 </div>
 <div class="box">
-<b>ชื่อใต้รูป และเส้นกริด</b>
+<b>ชื่อใต้รูป</b>
 <div class="row" style="margin-top:7px">
 <label style="flex:1;min-width:200px">ชื่อ/หมายเลขใต้รูป <input type="text" id="caption" style="width:100%" placeholder="เช่น Vanillin หรือ (1)"></label>
 <label><input type="checkbox" id="autoName"> ใส่ชื่ออัตโนมัติเมื่อเลือกสาร</label>
-</div>
-<div class="row chk">
-<label><input type="checkbox" id="grid"> แสดงเส้นกริด</label>
-<label><input type="checkbox" id="gridExport"> ใส่กริดในรูปที่คัดลอก/บันทึก</label>
-<label>ช่องกริด <b id="gridSizeV"></b> px<input type="range" id="gridSize" min="10" max="80" step="5" value="25" style="width:180px;vertical-align:middle"></label>
 </div>
 </div>
 <div class="box">
@@ -242,6 +245,33 @@ main{padding-bottom:90px!important}
 <p style="font-size:13px">คลังเก็บอยู่ในเครื่องและเบราว์เซอร์นี้เท่านั้น ควรสำรองเป็นไฟล์ไว้</p>
 <span id="libStatus" role="status"></span>
 <div id="libList"></div>
+</section>
+
+<section id="newmanBox">
+<h2>6. Newman projection</h2>
+<style>#newmanStage{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin:8px 0;text-align:center}
+.nm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}.nm select{width:100%}</style>
+<div class="row" id="newPresets"></div>
+<p><b>คาร์บอนหน้า</b> (บน, ล่างขวา, ล่างซ้าย)</p>
+<div class="nm" id="front"></div>
+<p><b>คาร์บอนหลัง</b></p>
+<div class="nm" id="back"></div>
+<label>มุมไดฮีดรัล: <b id="dihedralV"></b>°<input type="range" id="dihedral" min="0" max="360" step="15" value="180" style="width:100%"></label>
+<div class="row" style="margin-top:6px">
+<button type="button" id="turnLeft">↺ หมุนหลัง −60°</button>
+<button type="button" id="turnRight">↻ หมุนหลัง +60°</button>
+<label><input type="checkbox" id="newName" checked> ใส่ชื่อคอนฟอร์เมชันใต้รูป</label>
+</div>
+<p id="conformer" role="status" style="font-weight:700"></p>
+<div id="newmanStage"><canvas id="newman"></canvas></div>
+<div class="row">
+<button type="button" id="newCopy" class="pri">📋 คัดลอกรูป</button>
+<button type="button" id="newPng" hidden>⬇︎ PNG</button>
+<button type="button" id="newSvg" hidden>⬇︎ SVG</button>
+<button type="button" id="newScheme">＋ เพิ่มเข้าสมการ (ข้อ 4)</button>
+<span id="newStatus" role="status"></span>
+</div>
+<p style="font-size:13px">ขนาดตัวอักษร ความหนาเส้น สี และพื้นหลัง ใช้ตามข้อ 2 ส่วนความยาวพันธะใช้กำหนดขนาดวงกลม</p>
 </section>
 </main>
 <button id="jump" type="button">ดูรูป ↓</button>
@@ -332,21 +362,24 @@ for(const type of ['pointerdown','pointermove','pointerup','click'])window.addEv
   Object.defineProperties(e,{offsetX:{configurable:true,value:(e.clientX-r.left)/z},offsetY:{configurable:true,value:(e.clientY-r.top)/z}});
 },true);
 // Enlarge the drawing toolbar for fingers.
+let barWidth=0;
 (function enlarge(){
   const bar=$('editor').firstElementChild?.shadowRoot?.querySelector('canvas');
   if(!bar||!bar.offsetWidth)return requestAnimationFrame(enlarge);
   const z=Math.min(1.8,$('editor').clientHeight/bar.offsetHeight);
   Object.assign(bar.style,{transformOrigin:'0 0',transform:`scale(${z})`,marginRight:bar.offsetWidth*(z-1)+'px',flex:'none'});
+  barWidth=bar.offsetWidth*z;
+  const layer=document.getElementById('gridLayer');layer.style.left=barWidth+1+'px';
 })();
 let angle=0,flip=1;
 const COL={N:'#1f4fd6',O:'#d62828',S:'#a67c00',P:'#d9661f',F:'#2a8c35',Cl:'#2a8c35',Br:'#8b2f1d',I:'#6a2c91',B:'#b5651d'};
-const controls=['font','bond','lw','color','bold','methyl','carbon','formula','trans','res','polymer','bracketStyle','repeatN','stereo','grid','gridExport','gridSize','autoName','curveHalf'];
+const controls=['font','bond','lw','color','bold','methyl','carbon','formula','trans','res','polymer','bracketStyle','repeatN','stereo','grid','gridSize','append','autoName','curveHalf'];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 function options(){
   return {font:+$('font').value,bond:+$('bond').value,lw:+$('lw').value,color:$('color').checked,bold:$('bold').checked,
     methyl:$('methyl').checked,carbon:$('carbon').checked,formula:$('formula').checked,trans:$('trans').checked,polymer:$('polymer').checked,stereo:$('stereo').checked,
-    grid:$('grid').checked,gridExport:$('gridExport').checked,gridSize:+$('gridSize').value,name:$('caption').value.trim()};
+    name:$('caption').value.trim()};
 }
 
 const REVERSED={OH:'HO',OMe:'MeO',OAc:'AcO',OR:'RO',NH2:'H2N',NHAc:'AcHN',CH3:'H3C',COOH:'HOOC',CN:'NC',NO2:'O2N'};
@@ -362,6 +395,9 @@ const bondKey=(a,c)=>Math.min(a,c)+'-'+Math.max(a,c);
 let paintColor=null;
 // Curved arrows: ends are {atom:i} or {bond:"a-b"}.
 let curves=[],curveMode=false,curveStart=null;
+// Names written under one structure each: atom of that structure -> name.
+const fragNames=new Map();
+let lastAdded=0;
 
 // Known groups are counted atom by atom; R groups make the formula undefined.
 function formulaOf(mol){
@@ -684,6 +720,18 @@ function layout(mol,o){
     see(cx,cy);see(cx+w,cy+F*.7);
     texts.push(...caption);
   }
+  for(const [start,name] of fragNames){
+    if(start>=n)continue;
+    const group=new Set([start]);for(const i of group)for(const j of adj[i])group.add(j);
+    let left=1e9,right=-1e9,bottom=-1e9;
+    for(const i of group){
+      left=Math.min(left,P[i].x);right=Math.max(right,P[i].x);bottom=Math.max(bottom,P[i].y);
+      for(const b of boxes[i]){left=Math.min(left,b.x0);right=Math.max(right,b.x1);bottom=Math.max(bottom,b.y1)}
+    }
+    const w=width(name,F),x=(left+right)/2-w/2,y=bottom+F*1.1;
+    texts.push({s:name,x,y,size:F,color:'#000',w});see(x,y+F*.6);see(x+w,y);
+    y1=Math.max(y1,y+F*.5);
+  }
   if(o.name){
     const w=width(o.name,F),cy=y1+F*1.2,cx=(x0+x1)/2-w/2;
     texts.push({s:o.name,x:cx,y:cy,size:F,color:'#000',w});see(cx,cy);see(cx+w,cy+F*.6);
@@ -694,12 +742,6 @@ function layout(mol,o){
   return {texts,lines,polys,dots,arrows,mid,style:$('bracketStyle').value,repeat:$('repeatN').value.trim()||'n',boxes,bonds,atoms:centres,lonePairs,localBox,x0:x0-pad,y0:y0-pad,extra,w:x1-x0+pad*2+extra,h:y1-y0+pad*2,fnt,formula};
 }
 
-function gridLines(g,w,h,step){
-  g.strokeStyle='#c9d3dc';g.lineWidth=1;g.setLineDash([]);g.beginPath();
-  for(let x=0;x<=w;x+=step){g.moveTo(x,0);g.lineTo(x,h)}
-  for(let y=0;y<=h;y+=step){g.moveTo(0,y);g.lineTo(w,y)}
-  g.stroke();
-}
 function paint(canvas,d,o,scale,preview){
   // Keep within browser canvas limits for very large molecules.
   scale=Math.min(scale,8000/d.w,8000/d.h);
@@ -707,7 +749,6 @@ function paint(canvas,d,o,scale,preview){
   const g=canvas.getContext('2d');
   if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height)}
   g.scale(scale,scale);
-  if(o.grid&&(preview||o.gridExport))gridLines(g,d.w,d.h,o.gridSize);
   g.translate(-d.x0,-d.y0);
   draw(g,d,o);
 }
@@ -785,10 +826,18 @@ function paintTarget(d,x,y){
   if(bond)return {bond};
   return ad<30?{atom}:null;
 }
+// The grid lies over the drawing area only, beside the (enlarged) toolbar.
+function showGrid(){
+  const layer=$('gridLayer'),step=$('gridSize').value;
+  layer.hidden=!$('grid').checked;
+  layer.style.left=barWidth+1+'px';
+  layer.style.backgroundSize=step+'px '+step+'px';
+}
 function render(){
   const o=options(),mol=editor.getMolecule(),out=$('out');
   out.style.width='';out.style.height='';
   for(const id of ['font','bond','lw','gridSize'])$(id+'V').textContent=$(id).value;
+  showGrid();
   $('stage').classList.toggle('t',o.trans);
   $('fallback').hidden=true;$('status').textContent='';
   const empty=!mol.getAllAtoms();
@@ -798,7 +847,7 @@ function render(){
   paint(out,d,o,dpr,true);
   out.style.width=d.w+'px';out.style.height=d.h+'px';
   view=d;lastLayout=d;
-  $('info').textContent=(d.formula?`สูตรโมเลกุล ${d.formula.formula} · มวลโมเลกุล ${d.formula.relativeWeight.toFixed(2)} · `:'มีหมู่ R จึงไม่คำนวณสูตรโมเลกุล · ')+`ขนาดรูป ${Math.round(d.w)}×${Math.round(d.h)} px`;
+  $('info').textContent=(d.formula?`${mol.getFragmentNumbers([])>1?'สูตรรวมทุกรูป':'สูตรโมเลกุล'} ${d.formula.formula} · มวลโมเลกุล ${d.formula.relativeWeight.toFixed(2)} · `:'มีหมู่ R จึงไม่คำนวณสูตรโมเลกุล · ')+`ขนาดรูป ${Math.round(d.w)}×${Math.round(d.h)} px`;
 }
 $('out').addEventListener('click',e=>{
   if(!lastLayout)return;
@@ -902,7 +951,7 @@ let timer;
 function changed(){
   clearTimeout(timer);
   timer=setTimeout(()=>{const m=editor.getMolecule();keepColors(m);render();remember(m);
-    store.set('chem-colors2',JSON.stringify([[...atomColors],[...bondColors],curves]));
+    store.set('chem-colors2',JSON.stringify([[...atomColors],[...bondColors],curves,[...fragNames]]));
     store.set('chem-name',$('caption').value);
     store.set('chem-mol',m.getAllAtoms()?m.toMolfile():'');
     store.set('chem-labels',JSON.stringify([...Array(m.getAllAtoms()).keys()].map(i=>[i,m.getAtomCustomLabel(i)]).filter(x=>x[1])))},60);
@@ -922,11 +971,12 @@ function keepColors(m){
       if('atom' in e){const j=to(e.atom);return j<0?null:{atom:j}}
       const [a,b]=e.bond.split('-').map(to);return a<0||b<0?null:{bond:bondKey(a,b)};
     };
+    fill(fragNames,[...fragNames].map(([i,v])=>[to(i),v]).filter(x=>x[0]>=0));
     curves=curves.map(c=>({...c,a:end(c.a),b:end(c.b)})).filter(c=>c.a&&c.b);
   }
   spots=now;
 }
-const snapshot=m=>JSON.stringify([m.getAllAtoms()?m.toMolfile():'',[...Array(m.getAllAtoms()).keys()].map(i=>[i,m.getAtomCustomLabel(i)]).filter(x=>x[1]),[...atomColors],[...bondColors],curves]);
+const snapshot=m=>JSON.stringify([m.getAllAtoms()?m.toMolfile():'',[...Array(m.getAllAtoms()).keys()].map(i=>[i,m.getAtomCustomLabel(i)]).filter(x=>x[1]),[...atomColors],[...bondColors],curves,[...fragNames]]);
 const history=()=>{$('undo').disabled=!past.length;$('redo').disabled=!future.length};
 function remember(m){
   const now=snapshot(m);
@@ -936,8 +986,8 @@ function remember(m){
   present=now;history();
 }
 function restore(state){
-  const [file,labels,atoms=[],bonds=[],arrows=[]]=JSON.parse(state);
-  fill(atomColors,atoms);fill(bondColors,bonds);curves=structuredClone(arrows);spots=[];
+  const [file,labels,atoms=[],bonds=[],arrows=[],names=[]]=JSON.parse(state);
+  fill(fragNames,names);fill(atomColors,atoms);fill(bondColors,bonds);curves=structuredClone(arrows);spots=[];
   if(!file)return editor.clearAll();
   const m=Molecule.fromMolfile(file);
   for(const [i,l] of labels)m.setAtomCustomLabel(i,l);
@@ -951,7 +1001,31 @@ function travel(from,to){
 }
 $('undo').onclick=()=>travel(past,future);
 $('redo').onclick=()=>travel(future,past);
-function setMol(m){curves=[];curveStart=null;$('caption').value='';$('ionicName').textContent='';angle=0;flip=1;bracketStart=null;localBracket=null;loneAtoms.clear();atomColors.clear();bondColors.clear();spots=[];editor.setMolecule(m);changed()}
+function setMol(m){fragNames.clear();curves=[];curveStart=null;$('caption').value='';$('ionicName').textContent='';angle=0;flip=1;bracketStart=null;localBracket=null;loneAtoms.clear();atomColors.clear();bondColors.clear();spots=[];editor.setMolecule(m);changed()}
+// Put a new structure on the board, to the right of or below the existing ones.
+function place(m){
+  const cur=editor.getMolecule(),old=cur.getAllAtoms();
+  if(!old||!$('append').checked){lastAdded=0;return setMol(m)}
+  const atoms=x=>[...Array(x.getAllAtoms()).keys()];
+  const unit=x=>{
+    const l=[...Array(x.getAllBonds()).keys()].map(b=>{const p=x.getBondAtom(0,b),q=x.getBondAtom(1,b);return Math.hypot(x.getAtomX(p)-x.getAtomX(q),x.getAtomY(p)-x.getAtomY(q))}).sort((a,b)=>a-b);
+    return l[l.length>>1];
+  };
+  const box=x=>{const xs=atoms(x).map(i=>x.getAtomX(i)),ys=atoms(x).map(i=>x.getAtomY(i));return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
+  const size=unit(cur)||24,k=size/(unit(m)||size),part=m.getCompactCopy();
+  for(const i of atoms(part)){part.setAtomX(i,m.getAtomX(i)*k);part.setAtomY(i,m.getAtomY(i)*k)}
+  const a=box(cur),b=box(part),gap=size*2.5;
+  // Choose the side that keeps the whole drawing closest to the shape of the board.
+  const aspect=Math.max(.5,($('editor').clientWidth-barWidth)/$('editor').clientHeight);
+  const beside=Math.max((a.x1-a.x0+gap+b.x1-b.x0)/aspect,a.y1-a.y0,b.y1-b.y0);
+  const under=Math.max(Math.max(a.x1-a.x0,b.x1-b.x0)/aspect,a.y1-a.y0+gap+b.y1-b.y0);
+  const dx=beside<=under?a.x1+gap-b.x0:a.x0-b.x0,dy=beside<=under?(a.y0+a.y1-b.y0-b.y1)/2:a.y1+gap-b.y0;
+  for(const i of atoms(part)){part.setAtomX(i,part.getAtomX(i)+dx);part.setAtomY(i,part.getAtomY(i)+dy)}
+  const all=new Molecule(old+part.getAllAtoms()+16,cur.getAllBonds()+part.getAllBonds()+16);
+  all.addMolecule(cur);all.addMolecule(part);
+  lastAdded=old;curveStart=bracketStart=null;$('ionicName').textContent='';
+  editor.setMolecule(all);changed();
+}
 function loadSmiles(){
   const s=$('smiles').value.trim();
   $('err').textContent='';
@@ -963,14 +1037,15 @@ function loadSmiles(){
     // all other [R], [R1], [R2] placeholders remain visible as custom labels.
     const expanded=s.replace(/\[(R\d*)\]/g,(token,name)=>{
       if(name===rname && rsmiles)return '('+rsmiles+')';
-      labels.push(name);return '[*]';
+      labels.push(name);return '[Lr]';
     });
     const mol=Molecule.fromSmiles(expanded);
+    mol.setFragment(false);
     let labelIndex=0;
     for(let i=0;i<mol.getAllAtoms();i++){
-      if(mol.getAtomLabel(i)==='*') mol.setAtomCustomLabel(i,labels[labelIndex++]||rname);
+      if(mol.getAtomicNo(i)===103){mol.setAtomicNo(i,6);mol.setAtomCustomLabel(i,labels[labelIndex++]||rname)}
     }
-    setMol(mol);
+    place(mol);
   }
   catch{$('err').textContent='อ่าน SMILES นี้ไม่ได้ กรุณาตรวจวงเล็บ หมู่ R และหมายเลขวงแหวน'}
 }
@@ -995,7 +1070,7 @@ for(const b of document.querySelectorAll('.rquick'))b.onclick=()=>{
   $('rname').value=b.dataset.r;
   $('insertR').click();
 };
-$('clear').onclick=()=>{curves=[];curveStart=null;$('caption').value='';atomColors.clear();bondColors.clear();$('ionicName').textContent='';spots=[];$('smiles').value='';$('err').textContent='';angle=0;flip=1;editor.clearAll();changed()};
+$('clear').onclick=()=>{fragNames.clear();curves=[];curveStart=null;$('caption').value='';atomColors.clear();bondColors.clear();$('ionicName').textContent='';spots=[];$('smiles').value='';$('err').textContent='';angle=0;flip=1;editor.clearAll();changed()};
 $('rot').onclick=()=>{angle+=Math.PI/6;render()};
 
 // Mirroring would invert drawn stereocentres, so wedges and hashes are swapped too.
@@ -1017,7 +1092,7 @@ function picture(){
 }
 // Saving: the downloads capability inside Claude; share sheet or a plain download in the offline copy.
 let downloads=null;
-const SAVERS=['save','saveSvg','schemePng','schemeSvg','libExport'];
+const SAVERS=['save','saveSvg','schemePng','schemeSvg','libExport','newPng','newSvg'];
 const showSavers=()=>{for(const id of SAVERS)$(id).hidden=false};
 if(!window.claude)showSavers();
 else window.claude.use?.('downloads').then(d=>{if(d){downloads=d;showSavers()}});
@@ -1064,7 +1139,6 @@ $('saveSvg').onclick=()=>{
   if(!editor.getMolecule().getAllAtoms())return;
   const o=options(),d=layout(editor.getMolecule(),o),g=new Svg();
   if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,d.w,d.h)}
-  if(o.grid&&o.gridExport)gridLines(g,d.w,d.h,o.gridSize);
   g.translate(-d.x0,-d.y0);draw(g,d,o);saveFile('chemical-structure.svg',g.blob(d.w,d.h),'status');
 };
 
@@ -1125,7 +1199,6 @@ function schemeCanvas(scale,preview,canvas=document.createElement('canvas')){
   const g=canvas.getContext('2d');
   if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height)}
   g.scale(scale,scale);
-  if(o.grid&&(preview||o.gridExport))gridLines(g,L.w,L.h,o.gridSize);
   drawScheme(g,L);
   return {canvas,L};
 }
@@ -1161,7 +1234,6 @@ $('schemePng').onclick=()=>saveFile('reaction-scheme.png',pngBlob(schemeCanvas(+
 $('schemeSvg').onclick=()=>{
   const L=schemeLayout(),g=new Svg();
   if(!L.o.trans){g.fillStyle='#fff';g.fillRect(0,0,L.w,L.h)}
-  if(L.o.grid&&L.o.gridExport)gridLines(g,L.w,L.h,L.o.gridSize);
   drawScheme(g,L);saveFile('reaction-scheme.svg',g.blob(L.w,L.h),'schemeStatus');
 };
 $('schemeCopy').onclick=async()=>{
@@ -1201,11 +1273,11 @@ function showLibrary(){
 }
 function openEntry(e){
   try{
-    const [file,labels,atoms=[],bonds=[],arrows=[]]=JSON.parse(e.state);
+    const [file,labels,atoms=[],bonds=[],arrows=[],names=[]]=JSON.parse(e.state);
     const m=Molecule.fromMolfile(file);
     for(const [i,l] of labels)m.setAtomCustomLabel(i,l);
     setMol(m);
-    fill(atomColors,atoms);fill(bondColors,bonds);curves=arrows;
+    fill(atomColors,atoms);fill(bondColors,bonds);curves=arrows;fill(fragNames,names);
     for(const i of e.lone||[])loneAtoms.add(i);
     localBracket=e.bracket||null;$('caption').value=e.caption||'';$('smiles').value='';changed();
     $('result').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1257,9 +1329,9 @@ if(!first){$('smiles').value=EXAMPLES['Cholesterol'];first=Molecule.fromSmiles($
 function build(atoms,bonds){
   const m=new Molecule(64,64);
   for(const [x,y,z=6] of atoms){const i=m.addAtom(z);m.setAtomX(i,x);m.setAtomY(i,y)}
-  for(const [a,c,wedge] of bonds){const b=m.addBond(a,c);if(wedge)m.setBondType(b,Molecule.cBondTypeUp)}
+  for(const [a,c,wedge,order] of bonds){const b=m.addBond(a,c);if(order)m.setBondOrder(b,order);if(wedge)m.setBondType(b,Molecule.cBondTypeUp)}
   $('smiles').value='';$('err').textContent='';
-  setMol(m);
+  place(m);
 }
 // Ring order: C1, C2, C3, C4, C5, O. C1-C2 and C4-C3 are wedges toward the front edge.
 const RING=[[0,1,true],[1,2],[3,2,true],[3,4],[4,5],[5,0]];
@@ -1298,8 +1370,7 @@ function cineole(){ // C1..C6, O, C(Me)2, then the three methyls
 }
 function camphor(){ // C1..C7, O, then the three methyls
   build([[44,0],[24,42],[-24,42],[-44,0],[-16,-18],[16,-18],[0,-58],[38,84,8],[88,-12],[-44,-76],[44,-76]],
-    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[6,3],[1,7],[0,8],[6,9],[6,10]]);
-  const m=editor.getMolecule();m.setBondOrder(8,2);editor.moleculeChanged();
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[6,3],[1,7,false,2],[0,8],[6,9],[6,10]]);
 }
 for(const [text,run] of [['Pyranose β-D-Glc',()=>haworth('b')],['Pyranose α-D-Glc',()=>haworth('a')],['โครง Pyranose เปล่า',()=>haworth()],
 ['tert-Butyl',tertButyl],
@@ -1351,7 +1422,7 @@ for(const [id,list] of [
 }
 // Runs after the button's own handler has built the structure.
 for(const id of ['builders','bases','aromatics','hetero','amino','sugars','flavonoids','terpenoids'])$(id).addEventListener('click',e=>{
-  if(e.target.tagName==='BUTTON'&&$('autoName').checked){$('caption').value=e.target.textContent;changed()}
+  if(e.target.tagName==='BUTTON'&&$('autoName').checked){fragNames.set(lastAdded,e.target.textContent);changed()}
 });
 
 // Ions: [formula, charge, SMILES]
@@ -1388,7 +1459,7 @@ $('ionic').onclick=()=>{
   const unit=([f],n)=>n>1?(/^[A-Z][a-z]?$/.test(f)?f:'('+f+')')+n:f;
   const label=`สูตรสารประกอบ: ${low(unit(cat,nc)+unit(an,na))}  (${nc} ${ionText(cat,1)} : ${na} ${ionText(an,-1)})`;
   $('smiles').value='';$('err').textContent='';
-  setMol(whole);$('ionicName').textContent=label;
+  place(whole);$('ionicName').textContent=label;
 };
 
 const TRANSITION_METALS=[
@@ -1467,13 +1538,136 @@ $('out').addEventListener('click',e=>{
   if(best>=0)applyGroup(best);
 });
 
+// ---- Newman projection ----
+// [name, label, size used to pick the reference group]
+const NGROUPS=[['H','H',0],['CH3','CH3',5],['C2H5','C2H5',6],['iPr','CH(CH3)2',7],['tBu','C(CH3)3',9],['Ph','Ph',8],['F','F',1],['Cl','Cl',3],['Br','Br',4],['I','I',4.5],
+  ['OH','OH',2],['OCH3','OCH3',2.5],['NH2','NH2',2.2],['SH','SH',3.2],['CHO','CHO',4.2],['COOH','COOH',5.5],['CN','CN',2.3],['NO2','NO2',4.4],['R','R',5]];
+const LEFT={CH3:'H3C',C2H5:'H5C2','CH(CH3)2':'(H3C)2HC','C(CH3)3':'(H3C)3C',OH:'HO',OCH3:'H3CO',NH2:'H2N',SH:'HS',CHO:'OHC',COOH:'HOOC',CN:'NC',NO2:'O2N'};
+const PLACE=['บน','ล่างขวา','ล่างซ้าย'];
+for(const side of ['front','back'])for(let i=0;i<3;i++){
+  const sel=document.createElement('select');sel.id=side+i;sel.setAttribute('aria-label',(side==='front'?'คาร์บอนหน้า ':'คาร์บอนหลัง ')+PLACE[i]);
+  for(const [name,label] of NGROUPS)sel.add(new Option(label,name));
+  $(side).append(sel);
+}
+const newIds=['front0','front1','front2','back0','back1','back2','dihedral','newName'];
+function setNewman(front,back,angle){
+  front.forEach((v,i)=>$('front'+i).value=v);back.forEach((v,i)=>$('back'+i).value=v);$('dihedral').value=angle;showNewman();
+}
+function conformer(){
+  const turn=+$('dihedral').value%360;
+  const shape=turn%120===0?'Eclipsed':turn%120===60?'Staggered':'Skew';
+  // The largest group on each carbon sets anti / gauche, when there is exactly one.
+  const lead=side=>{
+    const sizes=[0,1,2].map(i=>NGROUPS.find(g=>g[0]===$(side+i).value)[2]),top=Math.max(...sizes);
+    return top>0&&sizes.filter(v=>v===top).length===1?sizes.indexOf(top):-1;
+  };
+  const a=lead('front'),b=lead('back');
+  if(a<0||b<0)return `${shape} (${turn}°)`;
+  let phi=(turn+(b-a)*120+720)%360;if(phi>180)phi=360-phi;
+  const kind={0:'Eclipsed · syn-periplanar',60:'Staggered · gauche',120:'Eclipsed · anticlinal',180:'Staggered · anti'}[phi]||'Skew';
+  return `${kind} (${phi}°)`;
+}
+// Builds the same kind of drawing data as a molecule, so copy, SVG and schemes work unchanged.
+function newmanLayout(o){
+  const F=o.font,small=F*.68,R=Math.max(o.bond*1.05,F*1.6),len=R*1.75,turn=+$('dihedral').value;
+  const m=document.createElement('canvas').getContext('2d');
+  const width=(t,size)=>{m.font=(o.bold?'700 ':'400 ')+size+'px Nunito, Mali, sans-serif';return m.measureText(t).width};
+  const lines=[],texts=[];
+  let x0=-R,y0=-R,x1=R,y1=R;
+  const see=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+  const at=(deg,r)=>({x:Math.cos(deg*Math.PI/180)*r,y:Math.sin(deg*Math.PI/180)*r});
+  const taken=[];
+  // Lengthens a bond until its label no longer covers one already placed; returns the length used.
+  const label=(name,deg)=>{
+    const g=NGROUPS.find(x=>x[0]===name),dir=at(deg,1);
+    const text=dir.x<-.3&&LEFT[g[1]]||g[1];
+    const parts=(text.match(/\d+|\D+/g)||[]).map(t=>({t,size:/^\d/.test(t)?small:F,dy:/^\d/.test(t)?F*.28:0}));
+    const w=parts.reduce((t,p)=>t+width(p.t,p.size),0);
+    let reach=len,end,x,y,box;
+    for(;;reach+=3){
+      end=at(deg,reach);
+      x=dir.x>.3?end.x+F*.15:dir.x<-.3?end.x-w-F*.15:end.x-w/2;
+      y=end.y+(Math.abs(dir.x)<=.3?Math.sign(dir.y)*F*.55:0);
+      box={x0:x-2,x1:x+w+2,y0:y-F*.45,y1:y+F*.55};
+      if(reach>len*3||!taken.some(t=>box.x0<t.x1&&box.x1>t.x0&&box.y0<t.y1&&box.y1>t.y0))break;
+    }
+    taken.push(box);
+    const element=(g[0].match(/^(Cl|Br|F|I|O|N|S)/)||[])[0];
+    const color=o.color&&COL[element]||'#000';
+    for(const p of parts){const pw=width(p.t,p.size);texts.push({s:p.t,x,y:y+p.dy,size:p.size,color,w:pw});see(x,y+p.dy-p.size*.6);see(x+pw,y+p.dy+p.size*.6);x+=pw}
+    return reach;
+  };
+  for(let i=0;i<72;i++)lines.push({p:at(i*5,R),q:at(i*5+5,R)});
+  // Eclipsed rear bonds are nudged so they can be seen behind the front ones.
+  const nudge=turn%120===0?22:0;
+  // Front labels first, so only the rear bonds ever grow to make room.
+  for(let i=0;i<3;i++){const f=-90+i*120;lines.push({p:{x:0,y:0},q:at(f,label($('front'+i).value,f))})}
+  for(let i=0;i<3;i++){const b=-90+i*120+turn+nudge;lines.push({p:at(b,R),q:at(b,label($('back'+i).value,b))})}
+  if($('newName').checked){
+    const t=conformer(),w=width(t,F*.85),y=y1+F*1.1;
+    texts.push({s:t,x:-w/2,y,size:F*.85,color:'#000',w});see(-w/2,y+F*.6);see(w/2,y);
+  }
+  const pad=Math.max(16,F);
+  return {texts,lines,polys:[],dots:[],arrows:[],lonePairs:[],atoms:[],mid:0,extra:0,x0:x0-pad,y0:y0-pad,w:x1-x0+pad*2,h:y1-y0+pad*2};
+}
+const newOptions=()=>({...options(),polymer:false,grid:false});
+function newmanCanvas(scale,canvas=document.createElement('canvas')){
+  const o=newOptions(),d=newmanLayout(o);paint(canvas,d,o,scale);return {canvas,d,o};
+}
+function showNewman(){
+  $('dihedralV').textContent=$('dihedral').value;$('conformer').textContent=conformer();
+  const {d}=newmanCanvas(window.devicePixelRatio||1,$('newman'));
+  $('newman').style.width=d.w+'px';$('newman').style.height=d.h+'px';$('newStatus').textContent='';
+  store.set('chem-newman-last',JSON.stringify(newIds.map(id=>id==='newName'?$(id).checked:$(id).value)));
+}
+for(const [name,front,back,angle] of [
+  ['Ethane (staggered)',['H','H','H'],['H','H','H'],60],['Ethane (eclipsed)',['H','H','H'],['H','H','H'],0],
+  ['Butane anti',['CH3','H','H'],['CH3','H','H'],180],['Butane gauche',['CH3','H','H'],['CH3','H','H'],60],
+  ['Butane eclipsed',['CH3','H','H'],['CH3','H','H'],0]]){
+  const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>setNewman(front,back,angle);$('newPresets').append(b);
+}
+let lastNewman=null;
+try{lastNewman=JSON.parse(store.get('chem-newman-last')||'null')}catch{}
+setNewman(['CH3','H','H'],['CH3','H','H'],180);
+try{
+  const saved=lastNewman;
+  if(saved){newIds.forEach((id,i)=>id==='newName'?$(id).checked=saved[i]:$(id).value=saved[i]);showNewman()}
+}catch{}
+for(const id of newIds)$(id).addEventListener('input',showNewman);
+for(const id of controls)$(id).addEventListener('input',showNewman);
+$('turnLeft').onclick=()=>{$('dihedral').value=(+$('dihedral').value+300)%360;showNewman()};
+$('turnRight').onclick=()=>{$('dihedral').value=(+$('dihedral').value+60)%360;showNewman()};
+$('goNewman').onclick=()=>$('newmanBox').scrollIntoView({behavior:'smooth',block:'start'});
+document.fonts?.ready.then(showNewman);
+$('newPng').onclick=()=>saveFile('newman.png',pngBlob(newmanCanvas(+$('res').value).canvas),'newStatus');
+$('newSvg').onclick=()=>{
+  const o=newOptions(),d=newmanLayout(o),g=new Svg();
+  if(!o.trans){g.fillStyle='#fff';g.fillRect(0,0,d.w,d.h)}
+  g.translate(-d.x0,-d.y0);draw(g,d,o);saveFile('newman.svg',g.blob(d.w,d.h),'newStatus');
+};
+$('newCopy').onclick=async()=>{
+  const {canvas}=newmanCanvas(+$('res').value);
+  try{
+    const blob=new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(),'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    $('newStatus').textContent='✓ คัดลอกแล้ว';
+  }catch{
+    $('img').src=canvas.toDataURL('image/png');$('fallback').hidden=false;$('newStatus').textContent='ให้คัดลอกจากรูปใต้ข้อ 3';
+    $('fallback').scrollIntoView({block:'nearest'});
+  }
+};
+$('newScheme').onclick=()=>{
+  const o=newOptions(),d=newmanLayout(o);
+  scheme.push({type:'mol',label:'Newman '+$('dihedral').value+'°',d,o:{...o,trans:true}});keepScheme();$('newStatus').textContent='✓ เพิ่มเข้าสมการแล้ว';
+};
+
 $('caption').addEventListener('input',changed);
 for(const id of controls)$(id).addEventListener('input',showScheme);
 showScheme();
 editor.setOnChangeListener(e=>{if(e.type==='molecule')changed()});
 const savedColors=store.get('chem-colors2'),savedName=store.get('chem-name');
 setMol(first);
-try{if(saved&&savedColors){const [atoms,bonds,arrows=[]]=JSON.parse(savedColors);fill(atomColors,atoms);fill(bondColors,bonds);curves=arrows}
+try{if(saved&&savedColors){const [atoms,bonds,arrows=[],names=[]]=JSON.parse(savedColors);fill(fragNames,names);fill(atomColors,atoms);fill(bondColors,bonds);curves=arrows}
   if(saved)$('caption').value=savedName||''}catch{}
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')</script>
